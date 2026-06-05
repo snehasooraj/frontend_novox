@@ -49,7 +49,7 @@ export default function Login({ onLogin }) {
       const data = await response.json();
 
       if (response.ok) {
-        localStorage.setItem('userInfo', JSON.stringify(data));
+        sessionStorage.setItem('userInfo', JSON.stringify(data));
         if (onLogin) onLogin(data.role);
       } else {
         setError(data.message || 'Login failed');
@@ -70,7 +70,7 @@ export default function Login({ onLogin }) {
         subRole: subRole,
         token: "mock-token-123"
       };
-      localStorage.setItem('userInfo', JSON.stringify(mockData));
+      sessionStorage.setItem('userInfo', JSON.stringify(mockData));
       if (onLogin) onLogin(role);
     }
   };
@@ -308,3 +308,4 @@ export default function Login({ onLogin }) {
     </div>
   );
 }
+

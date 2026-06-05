@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Briefcase, BookOpen, Calendar, 
   CreditCard, Wallet, MessageSquare, Handshake, Trophy, 
-  GraduationCap, FileText, Globe, Settings, HelpCircle 
+  GraduationCap, FileText, Globe, Settings, HelpCircle, Image 
 } from 'lucide-react';
 
 const navItems = [
@@ -21,6 +21,7 @@ const navItems = [
   { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
   { id: 'journey', label: 'Academic Journey', icon: GraduationCap },
   { id: 'blog', label: 'Blog Automation', icon: FileText },
+  { id: 'gallery', label: 'Gallery', icon: Image },
   { id: 'seo', label: 'SEO Agent', icon: Globe },
 ];
 
