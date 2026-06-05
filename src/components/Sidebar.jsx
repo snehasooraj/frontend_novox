@@ -24,9 +24,12 @@ const navItems = [
   { id: 'seo', label: 'SEO Agent', icon: Globe },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({ isHR }) => {
   const location = useLocation();
   const activeTab = location.pathname.substring(1) || 'dashboard';
+  
+  const visibleNavItems = isHR ? navItems.filter(item => item.id !== 'blog' && item.id !== 'seo') : navItems;
+
   return (
     <aside className="w-[260px] min-w-[260px] h-screen bg-white border-r border-[#C2C6D4] flex flex-col pl-[16px] py-[24px] z-10">
       {/* Top Logo Container - 227x108 */}
@@ -39,7 +42,7 @@ const Sidebar = () => {
 
       {/* Main Nav Container */}
       <nav className="w-[227px] flex-1 flex flex-col gap-[4px] overflow-y-auto mt-4 pr-1 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
-        {navItems.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
           return (

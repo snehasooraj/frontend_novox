@@ -56,10 +56,16 @@ export default function Login({ onLogin }) {
       }
     } catch (err) {
       console.warn("Backend not running, falling back to local mock login");
+      const emailLower = email.toLowerCase();
+      let subRole = 'Staff';
+      if (emailLower.includes('hr')) subRole = 'HR';
+      else if (emailLower.includes('manager')) subRole = 'Manager';
+
       const mockData = {
-        name: "Mock User",
+        name: fullName || "Mock User",
         email: email || "user@novox.com",
         role: role,
+        subRole: subRole,
         token: "mock-token-123"
       };
       localStorage.setItem('userInfo', JSON.stringify(mockData));

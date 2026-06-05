@@ -137,7 +137,11 @@ function App() {
     return <Login onLogin={handleLogin} />;
   }
 
-  if (userRole === 'Employee') {
+  const userInfoStr = localStorage.getItem('userInfo');
+  const userInfo = userInfoStr ? JSON.parse(userInfoStr) : null;
+  const isHR = userRole === 'Employee' && userInfo?.subRole === 'HR';
+
+  if (userRole === 'Employee' && !isHR) {
     return (
       <div className="flex h-screen w-screen bg-white overflow-hidden font-sans text-slate-800 relative">
         <EmployeeSidebar />
@@ -161,10 +165,10 @@ function App() {
 
   return (
     <div className="flex h-screen w-screen bg-white overflow-hidden font-sans text-slate-800 relative">
-      <Sidebar />
+      <Sidebar isHR={isHR} />
       
       <main className="flex-1 flex flex-col h-full overflow-hidden bg-white min-w-0">
-        <Header onLogout={() => setIsAuthenticated(false)} />
+        <Header onLogout={() => setIsAuthenticated(false)} isHR={isHR} userInfo={userInfo} />
         <div className="flex-1 overflow-y-auto">
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -181,10 +185,11 @@ function App() {
             <Route path="/whatsapp-automation" element={<WhatsappContent />} />
             <Route path="/leaderboard" element={<LeaderboardContent />} />
             <Route path="/journey" element={<AcademicJourneyContent />} />
-            <Route path="/seo" element={<SeoAgentContent />} />
+            {!isHR && <Route path="/seo" element={<SeoAgentContent />} />}
             <Route path="/settings" element={<SettingsContent />} />
             <Route path="/support" element={<SupportContent />} />
-            <Route path="/blog" element={<BlogDashboardContent />} />
+            {!isHR && <Route path="/blog" element={<BlogDashboardContent />} />}
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </div>
       </main>

@@ -3,7 +3,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { Search, Bell, HelpCircle, User, LogOut, Settings } from 'lucide-react';
 import { useClickOutside } from '../hooks/useClickOutside';
 
-const Header = ({ onLogout }) => {
+const Header = ({ onLogout, isHR, userInfo }) => {
   const location = useLocation();
   const activeTab = location.pathname.substring(1) || 'dashboard';
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -90,8 +90,12 @@ const Header = ({ onLogout }) => {
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
           >
             <div className="text-right">
-              <div className="text-[14px] font-bold text-slate-900 leading-tight">Admin User</div>
-              <div className="text-[12px] text-[#555F6B]">Super Admin</div>
+              <div className="text-[14px] font-bold text-slate-900 leading-tight">
+                {isHR ? userInfo?.name || 'HR User' : 'Admin User'}
+              </div>
+              <div className="text-[12px] text-[#555F6B]">
+                {isHR ? 'Human Resources' : 'Super Admin'}
+              </div>
             </div>
             <div className="w-[36px] h-[36px] bg-white rounded-full border border-[#003F87] flex items-center justify-center text-[#003F87]">
               <User size={18} />
@@ -102,7 +106,9 @@ const Header = ({ onLogout }) => {
             <div className="absolute right-0 top-[48px] w-48 bg-white border border-[#C2C6D4] rounded-md shadow-lg overflow-hidden z-50 flex flex-col py-1">
               <div className="px-4 py-2 border-b border-slate-100 mb-1">
                 <p className="text-xs text-slate-500">Signed in as</p>
-                <p className="text-sm font-bold text-slate-800 truncate">admin@novoxedtech.com</p>
+                <p className="text-sm font-bold text-slate-800 truncate">
+                  {isHR ? userInfo?.email || 'hr@novoxedtech.com' : 'admin@novoxedtech.com'}
+                </p>
               </div>
               <Link 
                 to="/settings"
