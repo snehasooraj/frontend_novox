@@ -59,6 +59,8 @@ export default function Login({ onLogin }) {
       const emailLower = email.toLowerCase();
       let subRole = 'Staff';
       if (emailLower.includes('hr')) subRole = 'HR';
+      else if (emailLower.includes('design')) subRole = 'Design';
+      else if (emailLower.includes('dev')) subRole = 'Development';
       else if (emailLower.includes('manager')) subRole = 'Manager';
 
       const mockData = {
