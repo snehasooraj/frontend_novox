@@ -35,7 +35,7 @@ html.dark .text-slate-800, html.dark .text-slate-900 {
 html.dark .text-slate-700, html.dark .text-slate-600 {
   color: #d1d1d1 !important;
 }
-html.dark .text-slate-500, html.dark .text-[#555F6B] {
+html.dark .text-slate-500, html.dark .text-\[\#555F6B\] {
   color: #a3a3a3 !important;
 }
 html.dark .border-slate-200, html.dark .border-slate-100, html.dark .border-\[\#C2C6D4\] {
@@ -116,6 +116,28 @@ html.dark input, html.dark select, html.dark textarea {
   color: #f4f4f4 !important;
   background-color: transparent !important;
 }
+html.dark option {
+  background-color: #242424 !important;
+  color: #f4f4f4 !important;
+}
 html.dark input::placeholder, html.dark textarea::placeholder {
   color: #a3a3a3 !important;
+}
+
+/* Global Button Styles */
+button, 
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  cursor: pointer;
+  transition: transform 0.15s ease-in-out, background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+}
+
+button:active, 
+[role="button"]:active,
+input[type="button"]:active,
+input[type="submit"]:active,
+input[type="reset"]:active {
+  transform: scale(0.95);
 }

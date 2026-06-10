@@ -1,29 +1,45 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Download, Plus, FileText, CheckCircle, TrendingUp, MoreVertical, Eye, Calendar, DollarSign, Briefcase } from 'lucide-react';
+import LoadingSpinner from './LoadingSpinner';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 
-// Mock Data Generation
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-const generateMockPayroll = () => {
-  return Array.from({ length: 12 }, (_, i) => ({
-    id: `pay-${i + 1}`,
-    employee_id: `emp-${100 + i}`,
-    employee_name: `Employee ${String.fromCharCode(65 + (i % 26))}`,
-    month: (i % 12) + 1,
-    year: 2023,
-    basic_salary: 50000 + (i * 2000),
-    bonus: i % 3 === 0 ? 5000 : 0,
-    deductions: 2000,
-    net_salary: (50000 + (i * 2000)) + (i % 3 === 0 ? 5000 : 0) - 2000,
-    payment_date: `2023-${String((i % 12) + 1).padStart(2, '0')}-28`,
-    status: i < 10 ? 'PAID' : 'PENDING'
-  }));
-};
-
 const PayrollContent = () => {
-  const [payrollData, setPayrollData] = useState(generateMockPayroll());
+  const [toast, setToast] = useState(null);
+  const alert = (message) => {
+    const isError = typeof message === 'string' && (message.toLowerCase().includes('failed') || message.toLowerCase().includes('error'));
+    setToast({ message, type: isError ? 'error' : 'success' });
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const [payrollData, setPayrollData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPayroll = async () => {
+      setLoading(true);
+      try {
+        const userInfo = JSON.parse(sessionStorage.getItem('userInfo'));
+        if (!userInfo || !userInfo.token) return;
+        
+        const response = await fetch('/api/v1/payroll', {
+          headers: { 'Authorization': `Bearer ${userInfo.token}` }
+        });
+        const resData = await response.json();
+        if (response.ok) {
+          const prArray = resData.data?.payroll || resData.data || [];
+          setPayrollData(prArray);
+        }
+      } catch (error) {
+        console.error('Error fetching payroll:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPayroll();
+  }, []);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [viewItem, setViewItem] = useState(null);
@@ -143,8 +159,17 @@ const PayrollContent = () => {
     return payrollData.filter(p => p.status === 'PENDING').length;
   }, [payrollData]);
 
+  if (loading) {
+    return <LoadingSpinner text="Loading payroll data..." />;
+  }
+
   return (
     <div className="p-[24px] flex flex-col gap-[24px] w-full relative">
+      {toast && (
+        <div className={`fixed top-4 right-4 z-[9999] px-6 py-3 rounded-lg shadow-xl font-bold text-sm transform transition-all duration-300 translate-y-0 opacity-100 ${toast.type === 'error' ? 'bg-red-500 text-white' : 'bg-green-500 text-white'}`}>
+          {toast.message}
+        </div>
+      )}
       {/* Header Container */}
       <div className="w-full flex justify-between items-end h-[60px]">
         <div className="flex flex-col justify-end">

@@ -1,29 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, Zap } from 'lucide-react';
+import LoadingSpinner from './LoadingSpinner';
 
-const LowerContent = ({ employees = [], students = [] }) => {
+const LowerContent = ({ employees = [], students }) => {
   const [viewAllBtn, setViewAllBtn] = useState(true);
   const [attendanceTab, setAttendanceTab] = useState('Students');
   
   // Local state for dashboard students if not passed as prop
-  const [dashboardStudents, setDashboardStudents] = useState(students);
+  const [dashboardStudents, setDashboardStudents] = useState(students || []);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (students.length === 0) {
+    if (!students || students.length === 0) {
       // Fetch students from backend just for dashboard if not lifted
       const fetchStudents = async () => {
+        setLoading(true);
         try {
           const userInfo = JSON.parse(sessionStorage.getItem('userInfo'));
           if (!userInfo || !userInfo.token) return;
-          const response = await fetch('http://localhost:5000/api/v1/students', {
+          const response = await fetch('/api/v1/students', {
             headers: { 'Authorization': `Bearer ${userInfo.token}` }
           });
-          const data = await response.json();
+          if (!response.ok) throw new Error(`Students API error: ${response.status}`);
+          const resData = await response.json();
           if (response.ok) {
-            setDashboardStudents(data);
+            const studs = resData.data?.students || resData.data || [];
+            setDashboardStudents(studs);
           }
         } catch (error) {
           console.error('Error fetching students for dashboard:', error);
+        } finally {
+          setLoading(false);
         }
       };
       fetchStudents();
@@ -37,16 +44,19 @@ const LowerContent = ({ employees = [], students = [] }) => {
   };
 
   const displayData = attendanceTab === 'Students' 
-    ? dashboardStudents.map(s => ({
-        id: s.id || s._id,
-        name: s.name,
-        subtitle: s.course,
-        initials: s.name.substring(0, 2).toUpperCase(),
-        time: s.attendance === '100%' ? '08:15 AM' : '--:--',
-        status: s.attendance === '100%' ? 'Present' : 'Absent',
-        statusColor: s.attendance === '100%' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600',
-        dotColor: s.attendance === '100%' ? 'bg-green-500' : 'bg-slate-400'
-      }))
+    ? dashboardStudents.map(s => {
+        const fullName = s.first_name ? `${s.first_name} ${s.last_name || ''}` : (s.name || 'Unknown');
+        return {
+          id: s.id || s._id,
+          name: fullName,
+          subtitle: s.course || 'Enrolled',
+          initials: fullName.substring(0, 2).toUpperCase(),
+          time: s.status === 'ACTIVE' ? '08:15 AM' : '--:--',
+          status: s.status === 'ACTIVE' ? 'Present' : 'Absent',
+          statusColor: s.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600',
+          dotColor: s.status === 'ACTIVE' ? 'bg-green-500' : 'bg-slate-400'
+        };
+      })
     : employees.map(e => ({
         id: e.id,
         name: e.name,
@@ -59,10 +69,15 @@ const LowerContent = ({ employees = [], students = [] }) => {
       }));
 
   const visibleData = viewAllBtn ? displayData.slice(0, 4) : displayData;
+
+  if (loading) {
+    return <LoadingSpinner text="Loading attendance..." />;
+  }
+
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-3 gap-[24px]">
-      {/* Attendance Overview (Takes 2 columns) */}
-      <div className="xl:col-span-2 bg-white border border-[#C2C6D4] rounded-[8px] flex flex-col h-full">
+    <div className="flex flex-col gap-[24px]">
+      {/* Attendance Overview (Full width) */}
+      <div className="w-full bg-white border border-[#C2C6D4] rounded-[8px] flex flex-col h-full">
         <div className="p-[24px] border-b border-[#C2C6D4] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0">
           <div>
             <h2 className="text-[16px] font-bold text-slate-800">Today's Attendance Overview</h2>
@@ -135,9 +150,8 @@ const LowerContent = ({ employees = [], students = [] }) => {
       </div>
 
 
-      {/* Widgets (Takes 1 column) */}
+      {/* Widgets (Takes 1 column) 
       <div className="xl:col-span-1 flex flex-col gap-[24px]">
-        {/* New Lead Widget */}
         <div className="bg-[#003F87] rounded-xl p-6 flex items-center justify-between shadow-sm cursor-pointer hover:bg-[#002B5E] transition-colors text-white">
           <div>
             <h3 className="text-[15px] font-bold">New Lead</h3>
@@ -146,7 +160,6 @@ const LowerContent = ({ employees = [], students = [] }) => {
           <ChevronRight size={20} />
         </div>
 
-        {/* SEO Widget */}
         <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex-1">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-[14px] font-bold text-slate-800">SEO Agent Active</h3>
@@ -169,6 +182,7 @@ const LowerContent = ({ employees = [], students = [] }) => {
           </div>
         </div>
       </div>
+      */}
     </div>
   );
 };

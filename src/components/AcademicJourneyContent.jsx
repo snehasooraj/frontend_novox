@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { 
   ChevronRight, ChevronLeft, Download, FileText, Code, Palette, MousePointerClick, 
   Users, Award, TrendingDown, Gauge, Search, Filter, X, Plus, Trash2 
 } from 'lucide-react';
+import LoadingSpinner from './LoadingSpinner';
 
 const AcademicJourneyContent = () => {
   const [courseFilter, setCourseFilter] = useState('All Courses');
@@ -16,24 +17,35 @@ const AcademicJourneyContent = () => {
   const [newModuleTitle, setNewModuleTitle] = useState('');
   const [newModuleDuration, setNewModuleDuration] = useState('');
   const [curriculumData, setCurriculumData] = useState({
-    'Web Development': [
-      { id: 1, title: 'HTML & CSS Basics', duration: '2 weeks' },
-      { id: 2, title: 'JavaScript Fundamentals', duration: '3 weeks' },
-      { id: 3, title: 'React JS', duration: '4 weeks' },
-    ],
-    'Mobile Development': [
-      { id: 4, title: 'Dart Programming', duration: '2 weeks' },
-      { id: 5, title: 'Flutter UI', duration: '3 weeks' },
-    ],
-    'Design': [
-      { id: 6, title: 'Color Theory', duration: '1 week' },
-      { id: 7, title: 'Figma Prototyping', duration: '3 weeks' },
-    ],
-    'Marketing': [
-      { id: 8, title: 'SEO Basics', duration: '2 weeks' },
-      { id: 9, title: 'Social Media Strategy', duration: '3 weeks' },
-    ]
+    'Web Development': [],
+    'Mobile Development': [],
+    'Design': [],
+    'Marketing': []
   });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCurriculum = async () => {
+      setLoading(true);
+      try {
+        const userInfo = JSON.parse(sessionStorage.getItem('userInfo'));
+        if (!userInfo || !userInfo.token) return;
+        
+        const response = await fetch('/api/v1/curriculum', {
+          headers: { 'Authorization': `Bearer ${userInfo.token}` }
+        });
+        const resData = await response.json();
+        if (response.ok && resData.data && resData.data.curriculum) {
+          setCurriculumData(resData.data.curriculum);
+        }
+      } catch (error) {
+        console.error('Error fetching curriculum data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCurriculum();
+  }, []);
 
   const handleAddModule = () => {
     if (!newModuleTitle.trim()) return;
@@ -108,6 +120,11 @@ const AcademicJourneyContent = () => {
     doc.save('Academic_Journey_Report.pdf');
     setActiveModal(null);
   };
+
+  if (loading) {
+    return <LoadingSpinner text="Loading curriculum data..." />;
+  }
+
   return (
     <div className="p-[24px] flex flex-col gap-[24px] w-full overflow-y-auto" style={{scrollbarWidth: 'none'}}>
       

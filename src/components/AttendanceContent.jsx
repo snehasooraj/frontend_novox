@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Calendar, RefreshCcw, MoreVertical, CheckCircle, Clock, TrendingUp } from 'lucide-react';
+import LoadingSpinner from './LoadingSpinner';
 
 const AttendanceContent = ({ employees = [], courses = [] }) => {
   const [students, setStudents] = useState([]);
@@ -17,34 +18,26 @@ const AttendanceContent = ({ employees = [], courses = [] }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [courseFilter, setCourseFilter] = useState('All Categories');
   const [dateFilter, setDateFilter] = useState('');
+  const [loading, setLoading] = useState(true);
 
   // Fetch data from backend
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       try {
         const userInfo = JSON.parse(sessionStorage.getItem('userInfo'));
         if (!userInfo || !userInfo.token) {
-          // Fallback mock students if no real backend
-          setStudents([{ id: 1, student_code: 'STD-001', first_name: 'Alex', last_name: 'Thompson' }]);
-          
-          setStudentAttendance([
-            { id: 'uuid-sa-1', student_id: 1, attendance_date: '2024-10-27', check_in: '2024-10-27T08:45:00', check_out: '2024-10-27T16:30:00', status: 'PRESENT', remarks: '' },
-            { id: 'uuid-sa-2', student_id: 2, attendance_date: '2024-10-27', check_in: '2024-10-27T09:15:00', check_out: null, status: 'LATE', remarks: 'Transit delay due to rain' },
-          ]);
-          setEmployeeAttendance([
-            { id: 'uuid-ea-1', employee_id: 1, attendance_date: '2024-10-27', check_in: '2024-10-27T08:00:00', check_out: '2024-10-27T17:00:00', status: 'PRESENT', remarks: '' },
-          ]);
           return;
         }
 
         const headers = { 'Authorization': `Bearer ${userInfo.token}` };
 
         // Fetch students
-        const stdRes = await fetch('http://localhost:5000/api/v1/students', { headers });
+        const stdRes = await fetch('/api/v1/students', { headers });
         if (stdRes.ok) setStudents(await stdRes.json());
 
         // Fetch attendance (V2 API uses a single endpoint for all attendance)
-        const attRes = await fetch('http://localhost:5000/api/v1/attendance', { headers });
+        const attRes = await fetch('/api/v1/attendance', { headers });
         if (attRes.ok) {
           const attendanceData = await attRes.json();
           // Assuming the backend returns mixed data or we filter it here
@@ -55,6 +48,8 @@ const AttendanceContent = ({ employees = [], courses = [] }) => {
 
       } catch (error) {
         console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
       }
     };
     fetchData();
@@ -171,6 +166,10 @@ const AttendanceContent = ({ employees = [], courses = [] }) => {
   const avgLatency = total === 0 ? 0 : Math.round((lateCount * 15) / total); // Mock calculation
 
   const uniqueCourses = ['All Categories', ...courses.map(c => c.title)];
+
+  if (loading) {
+    return <LoadingSpinner text="Loading attendance data..." />;
+  }
 
   return (
     <div className="p-[24px] flex flex-col gap-[24px] w-full">

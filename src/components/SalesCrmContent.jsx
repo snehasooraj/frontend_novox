@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Phone, Mail, MessageSquare, Plus, Search, Calendar, ChevronRight, X, User } from 'lucide-react';
+import LoadingSpinner from './LoadingSpinner';
 
 const SalesCrmContent = () => {
   const [leads, setLeads] = useState([]);
@@ -18,21 +19,39 @@ const SalesCrmContent = () => {
     source_id: 'src-1',
     stage: 'NEW'
   });
+  const [loading, setLoading] = useState(true);
 
   const stages = ['NEW', 'CONTACTED', 'FOLLOWUP', 'COUNSELLING', 'ENROLLED', 'LOST'];
 
   useEffect(() => {
-    setSources([
-      { id: 'src-1', source_name: 'Meta Ads' },
-      { id: 'src-2', source_name: 'Website' },
-      { id: 'src-3', source_name: 'Referral' }
-    ]);
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const userInfo = JSON.parse(sessionStorage.getItem('userInfo'));
+        if (!userInfo || !userInfo.token) return;
+        
+        const headers = { 'Authorization': `Bearer ${userInfo.token}` };
+        
+        const [leadsRes, sourcesRes] = await Promise.all([
+          fetch('/api/v1/leads', { headers }),
+          fetch('/api/v1/lead-sources', { headers })
+        ]);
 
-    setLeads([
-      { id: 'lead-1', name: 'Mark Taylor', phone: '+91 98765 43210', email: 'mark@mail.com', source_id: 'src-1', stage: 'NEW', created_at: new Date().toISOString() },
-      { id: 'lead-2', name: 'Lisa Ray', phone: '+91 98765 43211', email: 'lisa@mail.com', source_id: 'src-2', stage: 'CONTACTED', created_at: new Date().toISOString() },
-      { id: 'lead-3', name: 'Paul Adams', phone: '+91 98765 43212', email: 'paul@mail.com', source_id: 'src-1', stage: 'FOLLOWUP', created_at: new Date().toISOString() }
-    ]);
+        if (leadsRes.ok) {
+          const lData = await leadsRes.json();
+          setLeads(lData.data?.leads || lData.data || []);
+        }
+        if (sourcesRes.ok) {
+          const sData = await sourcesRes.json();
+          setSources(sData.data?.sources || sData.data || []);
+        }
+      } catch (error) {
+        console.error('Error fetching sales CRM data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
   }, []);
   const getSourceName = (id) => {
     const s = sources.find(src => src.id === id);
@@ -78,6 +97,10 @@ const SalesCrmContent = () => {
     setActiveLead(lead);
     setDetailsTab(tab);
   };
+
+  if (loading) {
+    return <LoadingSpinner text="Loading CRM data..." />;
+  }
 
   return (
     <div className="p-[24px] flex flex-col gap-[24px] w-full h-full">

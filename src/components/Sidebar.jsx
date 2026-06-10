@@ -3,38 +3,54 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Briefcase, BookOpen, Calendar, 
   CreditCard, Wallet, MessageSquare, Handshake, Trophy, 
-  GraduationCap, FileText, Globe, Settings, HelpCircle, Image 
+  GraduationCap, FileText, Globe, Settings, HelpCircle 
 } from 'lucide-react';
 
 const navItems = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'daily-plan', label: 'Daily Schedule', icon: BookOpen },
   { id: 'students', label: 'Students', icon: Users },
   { id: 'employees', label: 'Employees', icon: Briefcase },
   { id: 'courses', label: 'Courses', icon: BookOpen },
-  { id: 'attendance', label: 'Attendance', icon: Calendar },
-  { id: 'fees', label: 'Fees', icon: CreditCard },
-  { id: 'payroll', label: 'Payroll', icon: Wallet },
-  { id: 'work-reports', label: 'Work Reports', icon: FileText },
-  { id: 'whatsapp-automation', label: 'WhatsApp Automation', icon: MessageSquare },
-  { id: 'sales-crm', label: 'Sales CRM', icon: Handshake },
-  { id: 'recruitment', label: 'Recruitment', icon: Users },
-  { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
-  { id: 'journey', label: 'Academic Journey', icon: GraduationCap },
-  { id: 'blog', label: 'Blog Automation', icon: FileText },
-  { id: 'gallery', label: 'Gallery', icon: Image },
-  { id: 'seo', label: 'SEO Agent', icon: Globe },
+  // { id: 'attendance', label: 'Attendance', icon: Calendar },
+  // { id: 'fees', label: 'Fees', icon: CreditCard },
+  // { id: 'payroll', label: 'Payroll', icon: Wallet },
+  // { id: 'work-reports', label: 'Work Reports', icon: FileText },
+  // { id: 'whatsapp-automation', label: 'WhatsApp Automation', icon: MessageSquare },
+  // { id: 'sales-crm', label: 'Sales CRM', icon: Handshake },
+  // { id: 'recruitment', label: 'Recruitment', icon: Users },
+  // { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
+  // { id: 'journey', label: 'Academic Journey', icon: GraduationCap },
+  // { id: 'blog', label: 'Blog Automation', icon: FileText },
+  // { id: 'seo', label: 'SEO Agent', icon: Globe },
 ];
 
-const Sidebar = ({ isHR, isDesign, isDevelopment, basePath = '/admin' }) => {
+const Sidebar = ({ userRole, isHR, isDesign, isDevelopment, isSales, isMarketing, basePath = '/admin' }) => {
   const location = useLocation();
   const activeTab = location.pathname.split('/').pop() || 'dashboard';
   
   let visibleNavItems = navItems;
-  if (isHR) {
-    visibleNavItems = navItems.filter(item => item.id !== 'blog' && item.id !== 'seo');
-  } else if (isDesign || isDevelopment) {
-    const hiddenForDesign = ['employees', 'courses', 'whatsapp-automation', 'sales-crm', 'blog', 'payroll', 'seo'];
-    visibleNavItems = navItems.filter(item => !hiddenForDesign.includes(item.id));
+  if (userRole !== 'ADMIN') {
+    const hiddenItems = [];
+    
+    // Evaluate hidden items based on role
+    if (!isHR) {
+      hiddenItems.push('employees', 'payroll', 'recruitment');
+    }
+    if (!isSales) {
+      hiddenItems.push('sales-crm');
+    }
+    if (!(isHR || isSales)) {
+      hiddenItems.push('fees');
+    }
+    if (!(isSales || isMarketing)) {
+      hiddenItems.push('whatsapp-automation');
+    }
+    if (!isMarketing) {
+      hiddenItems.push('seo', 'blog');
+    }
+    
+    visibleNavItems = navItems.filter(item => !hiddenItems.includes(item.id));
   }
 
   return (
@@ -69,7 +85,7 @@ const Sidebar = ({ isHR, isDesign, isDevelopment, basePath = '/admin' }) => {
         })}
       </nav>
 
-      {/* Bottom Nav Container - pt-[32px] */}
+      {/* Bottom Nav Container - pt-[32px]
       <div className="w-[227px] pt-[32px] mt-auto border-t border-[#C2C6D4] flex flex-col gap-[12px]">
         <Link 
           to={`${basePath}/settings`}
@@ -90,6 +106,7 @@ const Sidebar = ({ isHR, isDesign, isDevelopment, basePath = '/admin' }) => {
           <span className="text-[14px] leading-none">Support</span>
         </Link>
       </div>
+      */}
     </aside>
   );
 };
